@@ -1,0 +1,7 @@
+/.quarto/
+/_manuscript/
+*_files/
+index.pdf
+index.tex
+.DS_Store
+/site_libs/
