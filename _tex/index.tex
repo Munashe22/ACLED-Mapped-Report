@@ -1130,9 +1130,453 @@ command-line flag.
 
 \section{Results}\label{sec-results}
 
+The results below come from Job 3: fatal ACLED events in Myanmar from
+2020 to 2025, expanded to every H3 cell within 1, 2 and 5 km, with
+overlapping buffers counted once per year and joined to the WorldPop and
+GHS-POP grids from Job 2. Unless stated otherwise, figures use location
+precision \(\leq 2\); for GHS-POP, event years 2020--2022 use the 2020
+epoch and 2023--2025 use the 2025 epoch.
+
+\subsection{How Many People Live Near Fatal
+Conflict?}\label{how-many-people-live-near-fatal-conflict}
+
+Following the February 2021 coup, the number of civilians living within
+5 km of fatal conflict rose about ninefold
+(Table~\ref{tbl-exposure-5km}). In 2020, the last year before the coup
+(and a year in which COVID-19 restrictions also limited public life),
+3.65 million people lived within 5 km of a fatal event according to
+WorldPop, about 7\% of the population. By 2022, the first full year of
+the post-coup civil war, that figure had reached 33.77 million, 9.3
+times the 2020 level and roughly 63\% of everyone in Myanmar. GHS-POP
+gives almost the same picture: 3.51 million in 2020 and 34.74 million in
+2022, about 65\% of its national total.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0674}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1124}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2360}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1011}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2360}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2472}}@{}}
+\caption{People living within 5 km of a fatal conflict event (location
+precision \(\leq 2\)). Shares use each dataset's national total for the
+matching year or epoch.}\label{tbl-exposure-5km}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+WorldPop
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Share of population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GHS-POP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Share of population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GHS-POP vs.~WorldPop
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+WorldPop
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Share of population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GHS-POP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Share of population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GHS-POP vs.~WorldPop
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2020 (pre-coup) & 3.65M & 6.9\% & 3.51M & 6.6\% & −3.8\% \\
+2022 (peak) & 33.77M & 63.0\% & 34.74M & 64.9\% & +2.9\% \\
+2025 & 27.14M & 49.6\% & 28.28M & 51.0\% & +4.2\% \\
+\end{longtable}
+
+Exposure has eased since the peak but has not returned to anything like
+the pre-coup level. In 2025, 27.14 million people (WorldPop) to 28.28
+million (GHS-POP) still lived within 5 km of fatal violence, about half
+of the country and still 7.4 times the 2020 figure, even though ACLED
+recorded its fewest Myanmar events since the coup that year
+(Table~\ref{tbl-events}). Fewer events did not mean fewer people near
+them: the violence that remained was spread across the populated centre
+of the country rather than confined to its borders
+(Section~\ref{sec-dashboard}).
+
+Exposure is not only a matter of distant shelling. At the 2022 peak,
+between 12.43 million (WorldPop) and 14.73 million (GHS-POP) people
+lived within 1 km of a fatal event, roughly a quarter of the population.
+Fatal clashes were concentrated in and around populated hubs rather than
+in empty terrain, which is consistent with the post-coup shift of
+violence into Sagaing, Mandalay, Magway and the Irrawaddy valley seen in
+Figure~\ref{fig-region-heatmap} and Figure~\ref{fig-event-locations}.
+
+\subsection{Sensitivity to Buffer Radius and Location
+Precision}\label{sensitivity-to-buffer-radius-and-location-precision}
+
+The choice of radius matters far more than any other parameter
+(Table~\ref{tbl-radius} and Figure~\ref{fig-sensitivity}). Moving from a
+1 km to a 5 km buffer multiplies the estimate by 2.5 in 2020, 2.7 in
+2022 and 3.5 in 2025. A user of ACLED's Conflict Exposure Calculator who
+switches radius is therefore not making a small adjustment but changing
+the answer by several million people.
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{People exposed by buffer radius (WorldPop, location precision
+\(\leq 2\)).}\label{tbl-radius}\tabularnewline
+\toprule\noalign{}
+Year & 1 km & 2 km & 5 km & 5 km ÷ 1 km \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Year & 1 km & 2 km & 5 km & 5 km ÷ 1 km \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2020 & 1.46M & 2.46M & 3.65M & 2.5× \\
+2022 & 12.43M & 22.05M & 33.77M & 2.7× \\
+2025 & 7.83M & 14.96M & 27.14M & 3.5× \\
+\end{longtable}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{images/fig9-exposure-sensitivity.png}}
+
+}
+
+\caption{\label{fig-sensitivity}Percentage difference in exposed
+population for each buffer radius and location-precision threshold,
+relative to that year's 1 km, precision \(\leq 2\) estimate (WorldPop)}
+
+\end{figure}%
+
+The ratio between the 5 km and 1 km estimates also rose over time, from
+2.5× to 3.5×. When most people near an event live very close to it,
+widening the buffer adds relatively few; when the ratio climbs, the
+extra people sit in the 1--5 km ring around the event instead. The
+growing ratio suggests that fatal violence moved away from dense urban
+cores, where the 2021 crackdown on protesters in Yangon and Mandalay was
+concentrated, towards the edges of towns and the rural front lines of
+the later war, matching the pre-pipeline check in which rural cells held
+44\% of 2024 events but only 33\% of the population.
+
+Location precision, by contrast, changed nothing. Adding events geocoded
+only to a wider area (precision 3) left every estimate unchanged, at
+every radius and in every year (Figure~\ref{fig-sensitivity}). This
+follows directly from the Job 1 audit (Section~\ref{sec-job1}): no fatal
+Myanmar event between 2020 and 2025 has precision 3, so the stricter
+filter loses no events. Myanmar's results are therefore robust to this
+choice, although it may matter for countries where more fatal events are
+placed at provincial centroids.
+
+\subsection{Sensitivity to the Population
+Dataset}\label{sensitivity-to-the-population-dataset}
+
+Although WorldPop and GHS-POP allocate people very differently (WorldPop
+spreads population with covariates, while GHS-POP places it only on
+detected buildings, Figure~\ref{fig-ghs-density}), their 5 km exposure
+estimates stay within about 4\% of each other in every year shown
+(Table~\ref{tbl-exposure-5km}). The agreement weakens at shorter
+distances: at the 2022 peak, GHS-POP puts 18.5\% more people within 1 km
+than WorldPop does (14.73 million vs.~12.43 million). This matches the
+exploratory finding that the two models disagree on the location of
+about 23\% of the population at 1 km but converge at coarser scales. For
+national headline figures at 5 km, either dataset gives a defensible
+answer; for the closest-range estimates that matter most for immediate
+humanitarian response, the dataset choice is a real source of
+uncertainty and both should be reported.
+
+\subsection{Population Change in Exposed
+Areas}\label{population-change-in-exposed-areas}
+
+Our third question asked how population changes in exposed areas in the
+years after conflict. To answer it, we fixed the set of H3 cells within
+5 km of fatal events in a given year and followed WorldPop's population
+in those same cells through 2025 (Figure~\ref{fig-fixed-2020} and
+Figure~\ref{fig-fixed-2025}). These charts recompute the buffers
+directly from event coordinates with true great-circle distances, so
+their starting values differ slightly from the Job 3 totals above.
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{images/fig10-fixed-2020-areas.png}}
+
+}
+
+\caption{\label{fig-fixed-2020}WorldPop population in the cells within 5
+km of 2020 fatal events (location precision \(\leq 2\)), followed from
+2020 to 2025}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{images/fig11-fixed-2025-areas.png}}
+
+}
+
+\caption{\label{fig-fixed-2025}WorldPop population in the cells within 5
+km of 2025 fatal events (location precision \(\leq 3\)), followed from
+2020 to 2025}
+
+\end{figure}%
+
+The result is striking for what it does not show. The areas around
+2020's fatal events grew every single year, by 0.6--0.7\% annually, from
+3.39 million to 3.51 million people (+3.4\%) by 2025. The areas around
+2025's fatal events, which cover 23.8 million people and include the
+heartlands of the post-coup war, grew by the same 0.7\% a year, to 24.6
+million (+3.5\%). Both rates are identical to WorldPop's national growth
+rate (Figure~\ref{fig-population}). In other words, WorldPop assigns
+conflict zones exactly the same growth as the rest of the country,
+during a period in which UNHCR reports more than 4 million people
+displaced inside Myanmar (United Nations High Commissioner for Refugees,
+n.d.).
+
+This is not evidence that people stayed put. Because Myanmar has had no
+complete census since 2014, WorldPop's annual layers are projections
+distributed across the landscape by buildings, roads and other
+covariates, not observations of where people actually are. The t → t+1
+change in exposed cells therefore measures the population model's growth
+assumptions, not displacement. Updating ACLED's Conflict Exposure
+Calculator from 2020--2022 population to WorldPop Global 2 changes the
+totals by the amount Myanmar's projected population grew, but it cannot
+capture the movement of people away from violence; that requires
+displacement data such as UNHCR or IOM records
+(Section~\ref{sec-limitations}).
+
+\subsection{Interactive Exposure Dashboard}\label{sec-dashboard}
+
+To make the results explorable, we built a Streamlit dashboard on top of
+the Job 3 outputs (Figure~\ref{fig-dashboard}). Users filter by year and
+buffer radius; red dots mark fatal events and blue circles show their
+buffers. The headline figures report the deduplicated exposed
+population, the number of fatal events and the number of unique exposed
+H3 cells, so each cell is counted only once even where buffers overlap.
+Hovering over an individual event shows the population within its own
+buffer, which can overlap with neighbouring events.
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{images/fig12-dashboard-2025-1km.png}}
+
+}
+
+\caption{\label{fig-dashboard}The exposure dashboard for 2025 at a 1 km
+radius: 7.83 million people in 30,832 exposed H3 cells around 2,799
+fatal events (WorldPop)}
+
+\end{figure}%
+
+2025, shown here, was a calmer year than the 2022--2024 peak but
+remained far above the pre-coup baseline: 7.83 million people lived
+within 1 km of one of 2,799 fatal events, compared with 12.43 million at
+the 2022 peak. The map makes the geography of that exposure visible.
+Events run the length of the central dry zone and the Irrawaddy valley,
+the most densely populated part of the country
+(Figure~\ref{fig-worldpop-density}).
+
+The cluster along the western coast in Rakhine State stands out.
+Rakhine's coast at Kyaukphyu is the starting point of the twin
+China--Myanmar oil and gas pipelines, which run north-east across the
+country to Kunming, making the state strategically important to both the
+junta and its rivals. Rakhine is also home to the Rohingya, the target
+of the clearance operations that the International Court of Justice has
+now ruled a genocide (United Nations 2026), and by 2025 it was almost
+entirely under Arakan Army control. Fatal violence there therefore falls
+on one of the populations least able to flee and least likely to be
+counted.
+
 \section{Conclusions}\label{conclusions}
 
-\section{Limitations \& Future Work}\label{limitations-future-work}
+This project set out to measure how many people in Myanmar live near
+fatal conflict, how sensitive that number is to the choices behind it,
+and what happens to the population of exposed areas afterwards. The
+answers to all three questions point in the same direction: the scale of
+civilian exposure in Myanmar is enormous, it is measurable at fine
+resolution with modest computing resources, and the population data
+underneath it is the weakest link.
+
+\textbf{Exposure rose ninefold after the coup and has stayed high.}
+Before February 2021, roughly 7\% of Myanmar's population lived within 5
+km of a fatal conflict event. By 2022, close to two-thirds did, and in
+2025, even after event counts fell, about half the country still did. At
+the closest range, around a quarter of the population lived within 1 km
+of fatal violence at the peak. These are not border-region numbers: the
+post-coup war moved violence into the central dry zone and the Irrawaddy
+valley, where most of Myanmar's people live.
+
+\textbf{The radius is the decision that matters most.} Changing the
+buffer from 1 to 5 km changes the estimate by a factor of 2.5 to 3.5,
+which dwarfs every other parameter we tested. Location precision made no
+difference in Myanmar because no fatal event in the study period was
+coded at the provincial level, and the two population datasets agreed
+within about 4\% at 5 km. They diverged at 1 km, however, which is
+exactly the scale at which responders most need accurate numbers. Any
+exposure figure should therefore be reported with its radius and, at
+short distances, with more than one population source.
+
+\textbf{Updated population layers do not capture displacement.} Fixing
+the areas around fatal events and following their population over time
+showed WorldPop growing those areas at the same 0.7\% per year as the
+rest of the country, during a period in which UNHCR reports more than 4
+million internally displaced people. Updating ACLED's Conflict Exposure
+Calculator from 2020--2022 population to WorldPop Global 2 would refresh
+its totals, but it would not tell responders where people have actually
+gone.
+
+\textbf{Decoupling raster indexing from the exposure joins makes
+high-resolution conflict tracking fast, reproducible and cloud-ready.}
+The expensive step, converting 100-meter rasters into H3 cells, runs
+once per dataset and is stored as a few megabytes of Parquet; every
+exposure question after that becomes a relational join. The full Myanmar
+workflow ran in about 13.6 minutes on a two-core instance and about 6.2
+minutes on a four-worker cluster, and Job 3 fell from more than 25
+minutes to under 4 after pre-aggregating cells and tuning shuffles.
+Several of these techniques could be adopted by ACLED directly to make
+its exposure dashboard more accurate and easier to keep current:
+
+\begin{itemize}
+\tightlist
+\item
+  refreshing population annually from WorldPop Global 2 rather than
+  holding it at 2020--2022, since the H3 tables can be rebuilt each year
+  without touching the event pipeline;
+\item
+  counting each exposed cell once per year, so that people living near
+  many overlapping events are not double-counted in national totals;
+\item
+  reporting exposure for all three radii, and from both WorldPop and
+  GHS-POP, as a range rather than a single figure; and
+\item
+  labelling the result clearly as residential exposure under projected
+  population, not as the number of people present near the fighting.
+\end{itemize}
+
+What neither ACLED's tool nor ours can do with the current population
+layers is map displacement. That is the most important gap, and it
+shapes both the limitations and the next steps below.
+
+\section{Limitations \& Future Work}\label{sec-limitations}
+
+\subsection{Limitations}\label{limitations}
+
+\textbf{Population layers are projections, not observations.} This is
+the key limitation of the project. WorldPop and GHS-POP distribute
+top-down demographic projections across the landscape using buildings,
+roads and other covariates; they do not capture acute flight from
+conflict or excess mortality. Myanmar has had no complete census since
+2014, so the layers for 2020--2025 extend pre-coup counts forward.
+Year-over-year change in exposed cells therefore measures the models'
+growth assumptions, not displacement (Figure~\ref{fig-fixed-2020} and
+Figure~\ref{fig-fixed-2025}). In practice, our estimates are best read
+as the number of people who would be expected to live near fatal
+violence had they not moved: they likely overstate the population still
+present in the most heavily contested areas and understate it in towns
+and camps that have absorbed displaced people.
+
+\textbf{GHS-POP has no annual layers.} GHS-POP is released in five-year
+epochs, so we map event years 2020--2022 to the 2020 epoch and
+2023--2025 to the 2025 epoch. Its estimates for 2021--2024 are therefore
+not independent of the neighbouring years, and the comparison with
+WorldPop is cleanest for 2020 and 2025.
+
+\textbf{Precision code 2 is not a precise location.} Restricting events
+to precision \(\leq 2\) removed nothing in Myanmar, but this does not
+mean every event is placed at the village where it happened. In Myanmar,
+44.8\% of events carry precision 2, meaning they are placed at the
+centroid of a wider area such as a township. A 1 km buffer around a
+township centroid can assign exposure to a town centre when the fighting
+took place in surrounding villages, which matters most for the
+short-radius estimates.
+
+\textbf{ACLED coverage and our event filter shape the result.} We
+counted only events with at least one reported fatality, so exposure to
+non-fatal violence, including arrests, looting and air strikes without
+confirmed deaths, is excluded, and our figures are a lower bound on
+exposure to violence overall. ACLED's coverage also depends on what
+local and international sources can report; internet shutdowns and
+restricted access in Myanmar after the coup mean that some events,
+particularly in remote areas, are likely missing or recorded late.
+
+\textbf{Exposure is binary.} A cell counts as exposed if it lies within
+the radius of at least one fatal event in a year. A household near a
+single clash is counted the same as one near a hundred air strikes, and
+the measure does not reflect the number of events, the number of deaths,
+their timing within the year, or the type of violence.
+
+\textbf{Spatial approximation.} Each buffer includes the H3 cells whose
+centres fall within the radius, so buffer edges are accurate to about
+half a cell (roughly 0.2 km at resolution 9), and each raster pixel is
+assigned to the cell containing its centroid. These effects are small at
+2 and 5 km but noticeable at 1 km.
+
+\textbf{Validation and scope.} We have not yet compared our estimates
+with the figures published by ACLED's Conflict Exposure Calculator,
+which is the most direct check on whether the pipeline reproduces their
+method. The analysis also covers a single country: Myanmar's population
+tables are only a few megabytes, so our scaling results show the
+pipeline's behaviour on a small workload, where S3 and network overhead
+rather than computation limit Job 3.
+
+\subsection{Future Work}\label{future-work}
+
+\textbf{Scale to the Sahel.} The pipeline was designed to extend beyond
+Myanmar. Job 2 already accepts a list of countries, so the population
+layers for Mali, Burkina Faso, Niger, Nigeria and Chad can be indexed in
+one run (\texttt{--countries MLI BFA NER NGA TCD}), after the
+corresponding WorldPop and GHS-POP rasters are ingested. Job 3 then runs
+once per country with its \texttt{-\/-country-name} and
+\texttt{-\/-iso3} arguments. The Sahel would also test the pipeline on a
+much larger workload than Myanmar and show whether Job 2's near-linear
+scaling holds.
+
+\textbf{Separate displacement from baseline growth.} The most valuable
+extension is to fuse the exposure estimates with data that observes
+movement: UNHCR and IOM Displacement Tracking Matrix records of
+internally displaced people by location, and satellite building-damage
+layers that show where homes have been destroyed. Combining these with
+the projected population would make it possible to distinguish
+out-migration from conflict areas from baseline population growth, and
+to estimate how many people are actually present near the fighting.
+
+\textbf{Validate against ACLED.} Comparing our results with ACLED's
+published Conflict Exposure Calculator figures for the same years and
+radii would confirm that the pipeline reproduces the original method and
+quantify how much the updated population layers change the answer.
+
+\textbf{Richer exposure measures.} Several measures would make the
+results more useful to responders with little extra computation:
+
+\begin{itemize}
+\tightlist
+\item
+  exposure weighted by the number of events or fatalities near each
+  cell, so that intensity is not lost;
+\item
+  exposure of vulnerable groups, using the WorldPop age and sex rasters
+  already ingested for the exploratory analysis to count children under
+  5 and adults over 65 in exposed cells; and
+\item
+  exposure by state and region, with matching regional filters in the
+  dashboard.
+\end{itemize}
 
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
