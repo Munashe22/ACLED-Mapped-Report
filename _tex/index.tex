@@ -186,7 +186,7 @@
 \urlstyle{same}
 \hypersetup{
   pdftitle={Living Near Conflict},
-  pdfauthor={Jeffrey Pinarchick; Nikhil Patla; Munashe Mhlanga},
+  pdfauthor={Munashe Mhlanga; Jeffrey Pinarchick; Nikhil Patla},
   pdfkeywords={ACLED, conflict exposure, WorldPop, GHS-POP, H3, Apache
 Spark, Myanmar},
   colorlinks=true,
@@ -205,10 +205,30 @@ Spark, Myanmar},
 }
 \makeatother
 \subtitle{Mapping Civilian Exposure in Myanmar}
-\author{Jeffrey Pinarchick \and Nikhil Patla \and Munashe Mhlanga}
+\author{Munashe Mhlanga \and Jeffrey Pinarchick \and Nikhil Patla}
 \date{2026-12-11}
 \begin{document}
 \maketitle
+\begin{abstract}
+ACLED's Conflict Exposure Calculator estimates how many people live near
+political violence, but it relies on population layers fixed at
+2020--2022 while conflict has surged. We reproduce and extend its method
+for Myanmar from 2020 to 2025 with a three-stage Apache Spark pipeline
+on AWS that indexes fatal ACLED events and 100-meter WorldPop Global 2
+and GHS-POP rasters onto a common H3 resolution 9 grid, turning
+expensive spatial overlays into relational joins. After the February
+2021 coup, the number of people living within 5 km of fatal conflict
+rose about ninefold, peaking in 2022 at roughly two-thirds of the
+population and remaining near half in 2025. Estimates are highly
+sensitive to the buffer radius, insensitive to location precision in
+Myanmar, and consistent across the two population datasets at 5 km but
+not at 1 km. Following the same exposed areas over time, WorldPop shows
+them growing at the national rate despite more than 4 million internally
+displaced people, which shows that updated population layers alone
+cannot capture displacement. The full pipeline runs in about six minutes
+on a four-worker cluster and extends to other countries without
+redesign.
+\end{abstract}
 
 
 \section{Introduction}\label{introduction}
@@ -277,7 +297,7 @@ When it comes to media coverage of international conflicts, countries
 with European or Middle Eastern backgrounds such as Ukraine, Gaza, and
 recently Iran are reported so frequently that one could argue that these
 countries have been household names over the last decade. However, when
-it comes to global conflicts in Asian countries such as Myanmar/Bhurma,
+it comes to global conflicts in Asian countries such as Myanmar (Burma),
 modern news rarely discusses the extreme changes/conflicts the country
 has dealt with despite the fact that Myanmar has faced the third-most
 global conflict events as well as the second-most number of fatalities
@@ -285,76 +305,76 @@ since 2021, even after the military and insurgent groups signed a
 national ceasefire in 2015 (BBC News 2015).
 
 Nearly a year following the signing of the Nationwide Ceasefire
-Agreement of 2015, the Tamadaw military of Myanmar broke the ceasefire
-after they began running ``clearance operations'' of the Rohingya
-Muslims living in the Rakhine region in October of 2016 (Amnesty
-International 2016), leading to over 10,000 deaths and nearly 815,000
-Myanmar citizens being displaced to bordering countries such as
-Bangladesh. As a result of breaking the ceasefire, Myanmar continued to
-see an increase in international-level conflicts, from a mass exodus of
-the Rohingya people in late 2017 to clashes between the Tamadaw, the
-Karen National Union and the Arakan Army in 2018 (Karen News 2018) and
-2019 (Amnesty International 2019), respectively. This eventually led to
-the foundation of the ``Three Brotherhood Alliance'' in June of 2019,
-consisting of the Arakan Army, the Myanmar National Democratic Alliance
-Army, and the Ta'ang National Army in order to coordinate defense
-efforts. However, by 2020, Myanmar seemed to have turned a new leaf
-following Myanmar's 2020 election, where the National League For
-Democracy (led by Win Myint and Aung San Suu Kyi) won in a landslide and
-promised the people of Myanmar a shift towards true democracy and a
-focus on protecting minority groups such as the Rohingya.
+Agreement of 2015, the Tatmadaw, Myanmar's military, broke the ceasefire
+after it began running ``clearance operations'' against the Rohingya
+Muslims living in Rakhine State in October of 2016 (Amnesty
+International 2016). After a far larger round of operations began in
+August 2017, more than 10,000 people were killed and nearly 815,000
+Rohingya fled to bordering countries such as Bangladesh. As a result of
+breaking the ceasefire, Myanmar continued to see an increase in
+international-level conflicts, from a mass exodus of the Rohingya people
+in late 2017 to clashes between the Tatmadaw, the Karen National Union
+and the Arakan Army in 2018 (Karen News 2018) and 2019 (Amnesty
+International 2019), respectively. This eventually led to the foundation
+of the ``Three Brotherhood Alliance'' in June of 2019, consisting of the
+Arakan Army, the Myanmar National Democratic Alliance Army, and the
+Ta'ang National Army in order to coordinate defense efforts. However, by
+2020, Myanmar seemed to have turned a new leaf following Myanmar's 2020
+election, where the National League for Democracy (led by Win Myint and
+Aung San Suu Kyi) won in a landslide and promised the people of Myanmar
+a shift towards true democracy and a focus on protecting minority groups
+such as the Rohingya.
 
 Even though the NLD wanted to reshape the government of Myanmar towards
-true democracy, the Tamadaw vehemently opposed the results of the
-election, resulting in Senior General Min Aung Hilang leading the
-Tamadaw in a military coup on February 1, 2021, resulting in the
-detaining of President-Elect Myint, State Councillor Aung San Suu Kyi,
+true democracy, the Tatmadaw vehemently opposed the results of the
+election, resulting in Senior General Min Aung Hlaing leading the
+Tatmadaw in a military coup on February 1, 2021, resulting in the
+detaining of President Win Myint, State Councillor Aung San Suu Kyi,
 cabinet members as well as other politicians and activists related to
 the NLD, the suspension of all international flights and major
 broadcasting institutions, and the closure of all banks and the stock
-market. After Acting President Myint Swe transferred all legislation,
-administration, and judiciary power to Ming Aung Hilang on February 2,
-2021, the military responded to peaceful protestors with lethal force
-(Paddock 2022), resulting in the deaths of over 4,500 civilians and the
+market. After Acting President Myint Swe transferred all legislative,
+executive, and judicial power to Min Aung Hlaing on February 1, 2021,
+the military responded to peaceful protestors with lethal force (Paddock
+2022), resulting in the deaths of over 4,500 civilians and the
 detainment of nearly 25,000 citizens as of 2023 (Hlaing and Lin 2023).
 
 As a result of the use of lethal force on protestors, previously ousted
-lawmakers formed the National Unity Government and the People's Defense
+lawmakers formed the National Unity Government and the People's Defence
 Force in September of 2021, declaring a ``People's Defensive War'' to
 directly combat the military junta. Conflicts would further escalate
 into October of 2023, when the Three Brotherhood Alliance launched the
-first stages of ``Operation 1027'', a massive insurgence operation that
-targeted the northern Shan region and focused on cutting major trade
-highways with China, ultimately resulting in the Shan capital of Lashio
-being overtaken by the MNDAA in August of 2024 and a near-total control
-of Rakhine in 2025. As of December 2026, international media coverage
-has started to shift their coverage back towards Myanmar, notably during
-November 2026 when the International Council of Justice ruled that the
-Tamadaw's `clearance operations' against the Rohingya Muslims were
-officially declared as genocide, leading to arrest warrents being set
-against Min Aung Hilang (United Nations 2026).
+first stages of ``Operation 1027'', a massive insurgent offensive that
+targeted northern Shan State and focused on cutting major trade highways
+with China, ultimately resulting in Lashio, the largest city in northern
+Shan State, being overtaken by the MNDAA in August of 2024 and a
+near-total control of Rakhine in 2025. As of December 2026,
+international media coverage has started to shift their coverage back
+towards Myanmar, notably in November 2026, when the International Court
+of Justice found Myanmar responsible for genocide against the Rohingya
+Muslims in the Tatmadaw's `clearance operations' (United Nations 2026).
 
 While Myanmar appears to be drawing media attention on their military
 coup and genocide of the Rohingya Muslims, the country has dealt with
-extreme natural disasters in addition to their insurgence against the
-Tamadaw. On March 28, 2025 central Myanmar was struck by a 7.7-magnitude
-earthquake, the strongest earthquake in Myanmar for over a century that
-resulted in the deaths of nearly 5,300 people, over 11,000 injuries, and
-nearly 206,000 displacements. However, Myanmar would face the full force
-of several natural disasters in 2026, from a 6.0 earthquake in Rakhine,
-the displacement of over 600,000 people from severe flooding during
-their monsoon season to severe damage to Myanmar's agriculture from the
-recent El Niño weather patterns.
+extreme natural disasters in addition to the insurgency against the
+Tatmadaw. On March 28, 2025 central Myanmar was struck by a
+7.7-magnitude earthquake, the strongest earthquake in Myanmar for over a
+century that resulted in the deaths of nearly 5,300 people, over 11,000
+injuries, and nearly 206,000 displacements. However, Myanmar would face
+the full force of several natural disasters in 2026, from a 6.0
+earthquake in Rakhine, the displacement of over 600,000 people from
+severe flooding during their monsoon season to severe damage to
+Myanmar's agriculture from the recent El Niño weather patterns.
 
 Our main reason for choosing Myanmar as our country of choice is that we
 can actively compare and contrast the conditions in Myanmar with the
 population data that's being used to measure them. ACLED only recorded
-1,575 global conflict events in Myanmar in 2020, but that number
-ballooned to 18,916 events reported in 2021 following the coup, which
-covers the 2020-2025 time frame that we planned to research. UNHCR
-reported that over 4 million people were displaced in Myanmar, but
-WorldPop's data shows that none of the population raster data changed in
-that time period.
+1,575 conflict events in Myanmar in 2020, but that number ballooned to
+18,916 events reported in 2021 following the coup, which covers the
+2020-2025 time frame that we planned to research. UNHCR reported that
+over 4 million people were displaced in Myanmar, but WorldPop's data
+shows that none of the population raster data changed in that time
+period.
 
 \section{Dataset Sources, Cleaning, \&
 Preparation}\label{dataset-sources-cleaning-preparation}
@@ -385,9 +405,8 @@ densely populated regional capitals, we set
 \texttt{geo\_precision\ \textless{}=\ 2} as our primary baseline and
 retained \texttt{geo\_precision\ \textless{}=\ 3} as a sensitivity
 benchmark. Exploratory profiling confirmed that 100\% of fatal Myanmar
-events between 2020 and 2025 already met town- or village-level
-precision (\(\leq 2\)), resulting in zero data loss under the stricter
-spatial filter.
+events between 2020 and 2025 already met precision \(\leq 2\), resulting
+in zero data loss under the stricter spatial filter.
 
 \subsection{WorldPop Global}\label{worldpop-global}
 
@@ -430,17 +449,17 @@ GeoTIFF pixel matrices (which ship in projected coordinate systems like
 World Mollweide for GHSL) requires computationally expensive
 polygon-raster overlays. Instead, we standardized all three datasets
 onto Uber's H3 Resolution 9 hexagonal spatial index
-(\textasciitilde0.105 km\textsuperscript{2} per hexagon, closely
-matching a 100m grid cell). Unpopulated ocean and forest pixels were
-stripped during raster ingestion, compressing the multi-year rasters
-into Hive-partitioned, Snappy-compressed Apache Parquet tables
+(\textasciitilde0.105 km\textsuperscript{2} per hexagon, or about ten
+100 m raster pixels). Unpopulated ocean and forest pixels were stripped
+during raster ingestion, compressing the multi-year rasters into
+Hive-partitioned, Snappy-compressed Apache Parquet tables
 (\texttt{derived/\allowbreak{}spark\_\allowbreak{}runs/\allowbreak{}pop\_\allowbreak{}h3\_\allowbreak{}res9/\allowbreak{}},
 partitioned by source, iso3, and year). This architecture reduced
 multi-gigabyte raw GeoTIFFs into lightweight \textasciitilde9.6 MB
 (WorldPop) and \textasciitilde19.7 MB (GHSL) columnar partitions,
-allowing downstream PySpark jobs to compute 1 km (\(k=3\)), 2 km
-(\(k=7\)), and 5 km (\(k=17\)) conflict exposure rings via fast
-relational joins.
+allowing downstream PySpark jobs to compute 1, 2 and 5 km exposure
+zones, defined by the great-circle distance from each event to H3 cell
+centres, via fast relational joins.
 
 \section{Exploratory Data Analysis}\label{exploratory-data-analysis}
 
@@ -451,11 +470,11 @@ Before we could evaluate civilian exposure to conflict events in
 Myanmar, we chose to explore how ACLED reported each event/the
 fatalities from each event. To do so, we created two charts: a stacked
 area chart that recorded the number of events that occurred in Myanmar
-every month from 2010 (When ACLED started tracking global conflict
-events) to 2025 to account for our period of interest, marking our chart
-with 4 `key events' that shaped the geopolitics of Myanmar: the start of
-mass exodus of from the Rohingya `Clearance Operations' in October of
-2017, Min Aung Hilang's military coup in February 2021, the start of
+every month from 2010 (when ACLED's coverage of Myanmar begins) to 2025
+to account for our period of interest, marking our chart with 4 `key
+events' that shaped the geopolitics of Myanmar: the mass exodus of
+Rohingya following the `clearance operations' that began in August 2017,
+Min Aung Hlaing's military coup in February 2021, the start of
 `Operation 1027' in October of 2023, and the 7.7 Sagaing Earthquake in
 March 2025, as well as a bar chart that reported the number of
 fatalities in said month (Figure~\ref{fig-monthly}).
@@ -476,16 +495,17 @@ During the Same Time Period}
 
 Since 2021, Myanmar has recorded the third-most events and the
 second-most fatalities of any country in ACLED's database, whereas
-before that Myanmar only averaged \textasciitilde2,000 events per year,
-even with the genocide against the Rohingya (although it did show a
-expectedly sharp spike in fatalities). Min Aung Hilang's coup marked a
-structural `break' in ACLED's reporting, as the average number of annual
-events between the coup and Operation 1027's taking of Laisho in late
-2024 ranged from \textasciitilde17,000 to \textasciitilde20,500.
-Thankfully, the number of conflict events seemed to decrease in 2025,
-but the Sagaing earthquake led to another spike in reported fatalities,
-so if ACLED updated their reports to include the end of 2025, we could
-see a similar event count to 2021-2024.
+before that Myanmar never recorded more than 2,000 events in a year
+(about 1,000 a year on average from 2010 to 2020), even with the
+genocide against the Rohingya (although it did show an expectedly sharp
+spike in fatalities). Min Aung Hlaing's coup marked a structural `break'
+in ACLED's reporting, as annual event counts from 2021 to 2024, between
+the coup and Operation 1027's capture of Lashio in August 2024, ranged
+from \textasciitilde17,200 to \textasciitilde20,300. Thankfully, the
+number of conflict events seemed to decrease in 2025, but the Sagaing
+earthquake led to another spike in reported fatalities, so if ACLED
+updated their reports to include the end of 2025, we could see a similar
+event count to 2021-2024.
 
 \begin{table}
 
@@ -572,24 +592,25 @@ Riots & Violent demonstration & 82 & 137 & 0.1\\
 \end{table}%
 
 In a similar fashion, the mix of event types changed before and after
-Min Aung Hilang's coup as well (Table~\ref{tbl-events}). From 2010 to
+Min Aung Hlaing's coup as well (Table~\ref{tbl-events}). From 2010 to
 2020, battles were typically the largest category of events outside of
 2014, where protests were prominent. However, following the coup,
-protests became the dominant event in Myanmar in 2021, with 17,013 out
-of all 17,930 of them being labelled as `peaceful protests' where
-neither side committed violence, which reflects the scale of the civil
-disobedience movement following the coup; it was not a peaceful transfer
-of power, and the shift from `protests' to `battles' in 2022 implies
-that as the protests continued, the Tamadaw began to use lethal force
-against protestors, leading to the National Unity Government to declare
-the ``People's Defensive War''. From 2023 onward, battles/explosions and
-remote violence were somewhat even in terms of the events reported. Due
-to ACLED coding events by how violence is carried out, the shift could
-imply that the Tamadaw started to switch to tactics such as airstrikes,
-artillery and drone warfare against the Three Brotherhood Alliance as
-Operation 1027 was carried out. Finally, because ACLED does not record
-natural disasters, this explains the decrease in reported events in 2025
-despite the Sagaing earthquake causing a spike in reported fatalities in
+protests became the dominant event in Myanmar in 2021 (7,739 of 18,916
+events), and across 2010--2025, 17,013 of the 17,930 protests were
+labelled as `peaceful protests' where neither side committed violence,
+which reflects the scale of the civil disobedience movement following
+the coup; it was not a peaceful transfer of power, and the shift from
+`protests' to `battles' in 2022 implies that as the protests continued,
+the Tatmadaw began to use lethal force against protestors, leading to
+the National Unity Government to declare the ``People's Defensive War''.
+From 2023 onward, battles/explosions and remote violence were somewhat
+even in terms of the events reported. Due to ACLED coding events by how
+violence is carried out, the shift could imply that the Tatmadaw started
+to switch to tactics such as airstrikes, artillery and drone warfare
+against the Three Brotherhood Alliance as Operation 1027 was carried
+out. Finally, because ACLED does not record natural disasters, this
+explains the decrease in reported events in 2025 despite the Sagaing
+earthquake causing a spike in reported fatalities in
 Figure~\ref{fig-monthly}.
 
 \subsection{Where Conflict Occurred}\label{where-conflict-occurred}
@@ -598,12 +619,12 @@ After exploring the distributions of reported events/fatalities in
 Myanmar across ACLED's database, we were curious on where specifically
 events were concentrated so that we could determine which areas could
 have massive population changes in the years after conflict events
-occur. To do so, we built a heatmap of annual event counts by each of
-the 18 regions in Myanmar (Figure~\ref{fig-region-heatmap}) as well as a
-scatterplot acting as a pseudo raster-chart
-(Figure~\ref{fig-event-locations}) where we mapped individual event
-locations based on latitude and longitude before and after Min Aung
-Hilang's coup.
+occur. To do so, we built a heatmap of annual event counts for each of
+the 18 first-level areas ACLED uses for Myanmar
+(Figure~\ref{fig-region-heatmap}) as well as a scatterplot acting as a
+pseudo raster-chart (Figure~\ref{fig-event-locations}) where we mapped
+individual event locations based on latitude and longitude before and
+after Min Aung Hlaing's coup.
 
 \begin{figure}[H]
 
@@ -627,22 +648,22 @@ Region in Myanmar (2010-2025)}
 }
 
 \caption{\label{fig-event-locations}Scatterplot Distributions of ACLED
-Events Before/After the Tamadaw Coup}
+Events Before/After the Tatmadaw Coup}
 
 \end{figure}%
 
 Before 2021, violence was concentrated in Myanmar's border states,
 specifically the states of Rakhine (where the Rohingya genocide mainly
 occurred), Kachin and Northern Shan (where the MNDAA, Kachin
-Independence Army, and the TNLA began to combat the Tamadaw)
+Independence Army, and the TNLA began to combat the Tatmadaw)
 (Figure~\ref{fig-region-heatmap}). However, following the coup, conflict
-began to shift more inland, as regions like Saigang, Mandalay, Magway
-and Yangon became more active as the Tamadaw began to focus on
-combatting the People's Defence Force and protestors of the Tamadaw's
+began to shift more inland, as regions like Sagaing, Mandalay, Magway
+and Yangon became more active as the Tatmadaw began to focus on
+combatting the People's Defence Force and protestors of the Tatmadaw's
 rule. The distribution of events shows a similar pattern, as the mostly
 blank central regions of Myanmar began to fill the center of the country
 as well as the Irrawaddy Valley, where a good portion of Myanmar's
-citizens live. However, the regions of Rakhine, Kachin and Northern Shaw
+citizens live. However, the regions of Rakhine, Kachin and Northern Shan
 still have reported events from ACLED due to the start of Operation 1027
 opening those fronts as well as the capture of Lashio in August of 2024
 (Figure~\ref{fig-event-locations}). This shift matters because it
@@ -677,7 +698,7 @@ from 3.3 million to 3.9 million.
 
 \caption{\label{fig-population}WorldPop Estimated Total Population of
 Myanmar (Bars, Left Y-Axis) and Population of `Vulnerable' People
-{[}Aged 5 and Under/65+{]} (Lines, Right Y-Axis) From 2020 to 2025}
+{[}Under 5 and 65+{]} (Lines, Right Y-Axis) From 2020 to 2025}
 
 \end{figure}%
 
@@ -685,22 +706,22 @@ Raster charts of WorldPop's data show two very interesting points; the
 population is extremely concentrated around the center of the country,
 and that despite the massive amount of conflict in those areas following
 the coup, the population density never decreased
-(Figure~\ref{fig-worldpop-density}). The densest cells among the 100m
-rasters claim that roughly 54\% of the population is located in Yangon,
-Mandalay, and along the Irrawaddy valley. When we observed these cells
-through WorldPop's urbanisation classes, the population was somewhat
-evenly distributed among urban, suburban and rural areas. However, when
-we record the change in population over the past 5 years, \textbf{none
-of the cells in WorldPop lose population}, despite the massive amounts
-of battles and political violence in those areas. While these results
-could imply that Saigang's population grew in spite of the violence,
-this is more of a flaw within WorldPop's population recording.
-WorldPop's data is distributed based on census projections across maps
-using features like buildings and roads rather than observing actual
-population movement. Because Myanmar has not taken a national census
-since 2014, WorldPop's data/ACLED's Conflict Exposure Calculator is
-unable to reflect the displacement of Myanmar's citizens following the
-coup, which is exactly what our project is attempting to measure.
+(Figure~\ref{fig-worldpop-density}). The densest 1\% of 1 km cells hold
+roughly 54\% of the population, concentrated in Yangon, Mandalay, and
+along the Irrawaddy valley. When we observed these cells through
+WorldPop's urbanisation classes, the population was somewhat evenly
+distributed among urban, suburban and rural areas. However, when we
+record the change in population over the past 5 years, \textbf{none of
+the cells in WorldPop lose population}, despite the massive amounts of
+battles and political violence in those areas. While these results could
+imply that Sagaing's population grew in spite of the violence, this is
+more of a flaw within WorldPop's population recording. WorldPop's data
+is distributed based on census projections across maps using features
+like buildings and roads rather than observing actual population
+movement. Because Myanmar has not taken a complete national census since
+2014, WorldPop's data/ACLED's Conflict Exposure Calculator is unable to
+reflect the displacement of Myanmar's citizens following the coup, which
+is exactly what our project is attempting to measure.
 
 \begin{figure}[H]
 
@@ -723,13 +744,14 @@ data that is used, we compared WorldPop with the European Commission's
 GHS-POP R2023A for the 2020 and 2025 epochs. GHS-POP distributes census
 population data in proportion to the built-up area and volume detected
 in satellite imagery, and does not assign population to land without
-buildings. Its raster charts claim that the densest cells fall within
-the Yangon and Naypyidaw regions as opposed to WorldPop's claim of
-Mandalay being the densest region (Figure~\ref{fig-settlement}). To
-further test the difference between GHS and WorldPop's data, we directly
-compared the total population within the two datasets
-(Table~\ref{tbl-ghs-worldpop}) as well as the difference in population
-density between WorldPop and ACLED (Figure~\ref{fig-ghs-density}).
+buildings. Its raster charts place the densest cells within the Yangon
+and Naypyidaw regions (Figure~\ref{fig-ghs-density}, left), whereas
+WorldPop's densest cluster outside Yangon is around Mandalay
+(Figure~\ref{fig-settlement}). To further test the difference between
+GHS and WorldPop's data, we directly compared the total population
+within the two datasets (Table~\ref{tbl-ghs-worldpop}) as well as the
+difference in population density between GHS-POP and WorldPop
+(Figure~\ref{fig-ghs-density}).
 
 \begin{figure}[H]
 
@@ -739,8 +761,8 @@ density between WorldPop and ACLED (Figure~\ref{fig-ghs-density}).
 
 }
 
-\caption{\label{fig-settlement}GHS-POP R2023A Estimated 2025 Population
-Per 100m Pixel (Log Scale) Projected to Latitude/Longitude for Display}
+\caption{\label{fig-settlement}WorldPop R2025A Estimated 2025 Population
+(Log Scale, Downsampled to About 1 km) Shown in Latitude/Longitude}
 
 \end{figure}%
 
@@ -904,14 +926,17 @@ index (\textasciitilde0.105 km\textsuperscript{2} per cell,
 \textasciitilde174m edge length, and \textasciitilde301m
 center-to-center spacing). Converting spatial coordinates into 64-bit
 hexagonal cell identifiers transforms expensive geometric buffer
-intersections into \(O(1)\) relational equality joins. Using H3's
-equidistant hexagonal topology, conflict locations are then expanded
-into concentric \(k\)-rings approximating 1 km (\(k=3\), 37 cells), 2 km
-(\(k=7\), 169 cells), and 5 km (\(k=17\), 973 cells) exposure zones.
-Overlapping conflict buffers are deduplicated at the (year, h3\_cell)
-level prior to joining with population partitions, guaranteeing that
-civilians residing in overlapping conflict zones are counted exactly
-once per radius.
+intersections into \(O(1)\) relational equality joins. Each conflict
+location is then expanded to every H3 cell whose centre lies within 1, 2
+or 5 km of the event, measured as great-circle distance from the event's
+own coordinates (roughly 30, 120 and 750 cells respectively). An earlier
+version approximated these radii with a fixed number of hexagonal rings
+(\(k = 3\), 7 and 17), but because H3 cells vary in size, fixed rings
+overstated the buffer area; true-distance buffers keep each radius
+faithful to its stated distance. Overlapping conflict buffers are
+deduplicated at the (year, geo\_precision, cell) level prior to joining
+with population partitions, guaranteeing that civilians residing in
+overlapping conflict zones are counted exactly once per radius.
 
 \begin{figure}[H]
 
@@ -922,7 +947,9 @@ once per radius.
 }
 
 \caption{\label{fig-pipeline}ACLED-Mapped three-stage Spark pipeline
-architecture}
+architecture. The Job 3 panel shows the earlier fixed \(k\)-ring buffers
+(\(k = 3\), 7, 17); the current Job 3 uses true great-circle distance
+(Section~\ref{sec-job3}).}
 
 \end{figure}%
 
@@ -946,26 +973,28 @@ regional or sub-district centroids (\texttt{geo\_precision\ =\ 2}), and
 2.2\% (60,915 events) at provincial centroids
 (\texttt{geo\_precision\ =\ 3}).
 
-After profiling the global baseline, Job 1 applies distributed predicate
-pushdown to isolate records located within Myanmar
-(\texttt{country\ =\ \textquotesingle{}Myanmar\textquotesingle{}}),
-reducing the working dataset from 2.78 million rows to 98,144 Myanmar
-conflict events. Rather than immediately discarding lower-precision
-records or non-fatal demonstrations, the job materializes three
-lightweight summary Parquet partitions under
-\texttt{s3:/\allowbreak{}/\allowbreak{}dsan-6000-jenimu-final-bucket/\allowbreak{}derived/\allowbreak{}spark\_\allowbreak{}runs/\allowbreak{}job1\_\allowbreak{}profile/\allowbreak{}}
-(\texttt{global/by\_precision}, \texttt{myanmar/by\_precision}, and
-\texttt{myanmar/by\_year\_type}) to validate downstream filtering
-thresholds. Within Myanmar's full 2010--2025 event archive, 54.4\%
-(53,381 events) meet \texttt{geo\_precision\ =\ 1}, 44.8\% (43,943
-events) meet \texttt{geo\_precision\ =\ 2}, and only 0.8\% (820 events)
-fall into \texttt{geo\_precision\ =\ 3}. Cross-referencing these spatial
-tiers against event lethality and temporal boundaries demonstrates that
-zero \texttt{geo\_precision\ =\ 3} records occur as fatal events
+Job 1 is then run a second time with \texttt{-\/-country\ Myanmar},
+which applies a predicate-pushdown filter
+(\texttt{country\ =\ \textquotesingle{}Myanmar\textquotesingle{}}) and
+reduces the working dataset from 2.78 million rows to 98,144 Myanmar
+conflict events. Rather than discarding lower-precision records or
+non-fatal demonstrations, each run writes two lightweight summary
+Parquet tables under
+\texttt{s3:/\allowbreak{}/\allowbreak{}dsan-6000-jenimu-final-bucket/\allowbreak{}derived/\allowbreak{}spark\_\allowbreak{}runs/\allowbreak{}job1\_\allowbreak{}profile/\allowbreak{}\textless{}scope\textgreater{}/\allowbreak{}}:
+events by geographic precision (\texttt{by\_precision}) and events and
+fatalities by year and event type (\texttt{by\_year\_type}). The
+resulting \texttt{global/} and \texttt{myanmar/} tables are used to
+validate the downstream filtering thresholds. Within Myanmar's full
+2010--2025 event archive, 54.4\% (53,381 events) meet
+\texttt{geo\_precision\ =\ 1}, 44.8\% (43,943 events) meet
+\texttt{geo\_precision\ =\ 2}, and only 0.8\% (820 events) fall into
+\texttt{geo\_precision\ =\ 3}. Exploratory profiling of the same records
+showed that no \texttt{geo\_precision\ =\ 3} record is a fatal event
 (\texttt{fatalities\ \textgreater{}=\ 1}) during the 2020--2025 study
-window, confirming that enforcing a strict town- or village-level
-spatial filter (\texttt{geo\_precision\ \textless{}=\ 2}) in downstream
-exposure joins eliminates provincial centroid distortion while retaining
+window, which Job 3 later confirmed by producing identical estimates at
+both precision thresholds. Enforcing the stricter spatial filter
+(\texttt{geo\_precision\ \textless{}=\ 2}) in downstream exposure joins
+therefore eliminates provincial centroid distortion while retaining
 100\% of fatal conflict events.
 
 \subsection{Job 2: Parallelized Raster-to-Hexagon
@@ -1009,12 +1038,12 @@ shuffle, which reconciles population counts for hexagons straddling tile
 window boundaries. Finally, Job 2 writes the indexed population grids to
 Amazon S3
 (\texttt{s3a:/\allowbreak{}/\allowbreak{}dsan-6000-jenimu-final-bucket/\allowbreak{}derived/\allowbreak{}spark\_\allowbreak{}runs/\allowbreak{}pop\_\allowbreak{}h3\_\allowbreak{}res9/\allowbreak{}source=\allowbreak{}\textless{}source\textgreater{}/\allowbreak{}})
-partitioned by iso3 and year, executing a post-write validation query to
-verify that hexagonal cell counts and summed national populations match
-baseline raster totals.
+partitioned by iso3 and year. It then reads the output back and prints
+the number of H3 cells and the total population for each country and
+year, so that the totals can be checked against the source rasters.
 
 \subsection{Job 3: Multi-Radius Buffering, Deduplication \&
-Joins}\label{job-3-multi-radius-buffering-deduplication-joins}
+Joins}\label{sec-job3}
 
 The final stage of the pipeline (\texttt{job3\_exposure.py}) executes
 all spatial proximity calculations, sensitivity benchmarks, and
@@ -1026,20 +1055,22 @@ predicate pushdown to isolate fatal conflict events in Myanmar
 \texttt{geo\_precision\ \textless{}=\ 3}) across the 2020--2025 study
 window. Rather than invoking separate spatial UDFs for each buffer
 distance, which would triple serialization overhead across millions of
-generated hexagon coordinates, Job 3 invokes a single Python UDF
-wrapping \texttt{h3.grid\_disk\_distances} at the maximum ring step
-(\(k = 17\), approximating a 5 km radius). After exploding the returned
-array of (cell, k\_dist) structs, Spark performs a distributed
-pre-aggregation
-(\texttt{groupBy(\allowbreak{}"year",\allowbreak{} "geo\_\allowbreak{}precision",\allowbreak{} "cell").\allowbreak{}agg(\allowbreak{}F.\allowbreak{}min(\allowbreak{}"k\_\allowbreak{}dist"))})
+generated hexagon coordinates, Job 3 invokes a single Python UDF at the
+largest radius (5 km). For each event, the UDF walks outward from the
+event's H3 cell one ring at a time (\texttt{h3.grid\_ring}), keeps every
+cell whose centre lies within 5 km great-circle distance of the event's
+coordinates (\texttt{h3.great\_circle\_distance}), and stops once an
+entire ring lies beyond the radius, returning an array of (cell,
+dist\_km) structs. After exploding that array, Spark performs a
+distributed pre-aggregation
+(\texttt{groupBy(\allowbreak{}"year",\allowbreak{} "geo\_\allowbreak{}precision",\allowbreak{} "cell").\allowbreak{}agg(\allowbreak{}F.\allowbreak{}min(\allowbreak{}"dist\_\allowbreak{}km"))})
 and caches the deduplicated conflict surface in executor memory.
-Retaining the minimum ring distance for every unique (year,
-geo\_precision, cell) tuple guarantees that civilians residing in
-overlapping conflict zones are never double-counted, while allowing
-downstream filters (\texttt{k\_dist\ \textless{}=\ 3} for 1 km,
-\texttt{k\_dist\ \textless{}=\ 7} for 2 km, and
-\texttt{k\_dist\ \textless{}=\ 17} for 5 km) to extract all three
-exposure radii from a single cached DataFrame.
+Retaining the minimum distance for every unique (year, geo\_precision,
+cell) tuple guarantees that civilians residing in overlapping conflict
+zones are never double-counted, while allowing downstream filters
+(\texttt{dist\_km\ \textless{}=\ 1}, \texttt{dist\_km\ \textless{}=\ 2}
+and \texttt{dist\_km\ \textless{}=\ 5}) to extract all three exposure
+radii from a single cached DataFrame.
 
 To compute civilian exposure and post-conflict population shifts
 simultaneously, Job 3 aligns the deduplicated H3 conflict rings with the
@@ -1047,17 +1078,18 @@ Hive-partitioned population grids produced by Job 2
 (\texttt{pop\_h3\_res9}). For annual WorldPop data, conflict rings join
 directly onto the matching calendar year (\texttt{pop\_year\ =\ year}),
 whereas for GHSL's five-year settlement epochs, Job 3 maps event years
-2020--2022 to the 2020 epoch and 2023--2025 to the 2025 epoch. Within
-the same relational join, Job 3 attaches the subsequent year's
-population partition (\texttt{pop\_year\ =\ year\ +\ 1}) onto the exact
-same conflict-exposed H3 cells (\texttt{exposed\_pop\_t} versus
-\texttt{exposed\_pop\_t\_plus\_1}). Iterating across both spatial
-precision thresholds (\texttt{geo\_precision\ \textless{}=\ 2} and
-\texttt{\textless{}=\ 3}) and all three buffer distances, Spark
-aggregates total exposed headcounts, active hexagon counts, and one-year
-percentage population trajectories (\texttt{pop\_pct\_change\_1yr})
-before persisting the final 36-row analytical summary tables to Amazon
-S3
+2020--2022 to the 2020 epoch and 2023--2025 to the 2025 epoch. For
+WorldPop, Job 3 also attaches the subsequent year's population partition
+(\texttt{pop\_year\ =\ year\ +\ 1}) onto the exact same conflict-exposed
+H3 cells (\texttt{exposed\_pop\_t} versus
+\texttt{exposed\_pop\_t\_plus\_1}); GHSL's five-year epochs have no
+next-year layer, so this column is left empty for GHSL. Iterating across
+both spatial precision thresholds
+(\texttt{geo\_precision\ \textless{}=\ 2} and \texttt{\textless{}=\ 3})
+and all three buffer distances, Spark aggregates total exposed
+headcounts, active hexagon counts, and one-year percentage population
+trajectories (\texttt{pop\_pct\_change\_1yr}) before persisting the
+final 36-row analytical summary tables to Amazon S3
 (\texttt{s3:/\allowbreak{}/\allowbreak{}dsan-6000-jenimu-final-bucket/\allowbreak{}derived/\allowbreak{}spark\_\allowbreak{}runs/\allowbreak{}job3\_\allowbreak{}exposure/\allowbreak{}}).
 
 \subsection{Engineering Optimizations \&
@@ -1066,9 +1098,9 @@ Scalability}\label{engineering-optimizations-scalability}
 Scaling spatial joins on an AWS EC2 t3.large instance (2 vCPUs, 8 GB
 RAM) exposed several distributed-computing bottlenecks that required
 targeted memory, shuffle, and I/O tuning across the pipeline. During
-initial execution of Job 3, exploding conflict coordinates out to
-\(k=17\) rings generated roughly 20 million un-deduplicated rows that
-exceeded Spark's default 1 GB JVM driver heap
+initial execution of Job 3, exploding every conflict coordinate out to
+its full 5 km neighbourhood generated roughly 20 million un-deduplicated
+rows that exceeded Spark's default 1 GB JVM driver heap
 (\texttt{MemoryStore: Not enough space}). Once spilled to disk, Spark
 repeatedly re-evaluated the Python spatial UDF across all six
 sensitivity loop iterations while Adaptive Query Execution
@@ -1078,17 +1110,18 @@ past 200 stages and over 25 minutes of wall-clock runtime.
 
 To eliminate disk spilling and shuffle explosion, we refactored Job 3 to
 pre-aggregate and deduplicate (year, geo\_precision, cell) tuples via
-\texttt{groupBy} and \texttt{min(k\_dist)} before caching the conflict
+\texttt{groupBy} and \texttt{min(dist\_km)} before caching the conflict
 surface in memory. Simultaneously, we allocated
 \texttt{spark.driver.memory=5g} (leaving 3 GB of headroom for the Ubuntu
 OS and Python worker processes) and lowered
 \texttt{spark.\allowbreak{}sql.\allowbreak{}shuffle.\allowbreak{}partitions}
-from 32 to 8 to match our two-core execution environment. These
-adjustments kept the deduplicated hexagonal conflict grid
-(\textasciitilde121 MiB) and population tables (\textasciitilde78.9 MiB)
-resident in RAM, compressing Job 3 from over 200 stages down to roughly
-45 active stages and cutting runtime to \textasciitilde3.8 minutes for
-WorldPop and \textasciitilde3.4 minutes for GHSL.
+from the jobs' default of 32 to 8 (\texttt{-\/-shuffle-partitions\ 8})
+to match our two-core execution environment. These adjustments kept the
+deduplicated hexagonal conflict grid (\textasciitilde121 MiB) and
+population tables (\textasciitilde78.9 MiB) resident in RAM, compressing
+Job 3 from over 200 stages down to roughly 45 active stages and cutting
+runtime to \textasciitilde3.8 minutes for WorldPop and
+\textasciitilde3.4 minutes for GHSL.
 
 Beyond memory and shuffle tuning, we resolved I/O and authentication
 bottlenecks across Jobs 1 and 2. In Job 2, downloading multi-gigabyte
@@ -1101,9 +1134,12 @@ records from the read-only course S3 bucket
 (\texttt{s3a://dsan6000-data}) while writing partitioned Parquet outputs
 to our team bucket
 (\texttt{s3a:/\allowbreak{}/\allowbreak{}dsan-6000-jenimu-final-bucket}),
-we configured per-bucket Hadoop S3A credential providers alongside the
-\texttt{hadoop-aws} and AWS SDK bundles, enabling seamless cross-bucket
-execution.
+each job configures a single Hadoop S3A credential provider, using
+access keys from the environment when they are set and the EC2 instance
+profile otherwise, and loads \texttt{hadoop-aws} 3.4.2 (matching the
+Hadoop version bundled with Spark 4.1.2), which brings in the AWS SDK v2
+bundle; the same credentials then read the course bucket and write to
+the team bucket.
 
 To validate end-to-end execution and horizontal scalability, we
 benchmarked the full pipeline on AWS EC2 t3.large instances (2 vCPUs, 8
@@ -1122,11 +1158,11 @@ speedup, dropping to \textasciitilde1.0 minute per dataset) and cut
 end-to-end runtime to roughly 6.2 minutes. Crucially, although Myanmar's
 compressed H3 Parquet partitions fit comfortably within single-node
 memory (\textasciitilde9.6 MB for WorldPop and \textasciitilde19.7 MB
-for GHSL), the pipeline requires zero architectural modifications to
-scale horizontally; expanding the analysis to entire multi-country
-regions such as the Sahel or global population rasters requires only
-passing additional ISO3 country codes via the \texttt{-\/-countries}
-command-line flag.
+for GHSL), the pipeline requires no architectural modifications to scale
+horizontally: once the rasters for additional countries are ingested,
+Job 2 indexes several countries in one run through its
+\texttt{-\/-countries} flag, and Job 3 runs once per country
+(\texttt{-\/-country-name}, \texttt{-\/-iso3}).
 
 \section{Results}\label{sec-results}
 
@@ -1142,8 +1178,7 @@ Conflict?}\label{how-many-people-live-near-fatal-conflict}
 
 Following the February 2021 coup, the number of civilians living within
 5 km of fatal conflict rose about ninefold
-(Table~\ref{tbl-exposure-5km}). In 2020, the last year before the coup
-(and a year in which COVID-19 restrictions also limited public life),
+(Table~\ref{tbl-exposure-5km}). In 2020, the last year before the coup,
 3.65 million people lived within 5 km of a fatal event according to
 WorldPop, about 7\% of the population. By 2022, the first full year of
 the post-coup civil war, that figure had reached 33.77 million, 9.3
@@ -1392,16 +1427,11 @@ Events run the length of the central dry zone and the Irrawaddy valley,
 the most densely populated part of the country
 (Figure~\ref{fig-worldpop-density}).
 
-The cluster along the western coast in Rakhine State stands out.
-Rakhine's coast at Kyaukphyu is the starting point of the twin
-China--Myanmar oil and gas pipelines, which run north-east across the
-country to Kunming, making the state strategically important to both the
-junta and its rivals. Rakhine is also home to the Rohingya, the target
-of the clearance operations that the International Court of Justice has
-now ruled a genocide (United Nations 2026), and by 2025 it was almost
-entirely under Arakan Army control. Fatal violence there therefore falls
-on one of the populations least able to flee and least likely to be
-counted.
+The cluster along the western coast in Rakhine State stands out. Rakhine
+is home to the Rohingya, the target of the clearance operations for
+which the International Court of Justice has found Myanmar responsible
+for genocide (United Nations 2026), so fatal violence there falls on a
+population that has already suffered mass killing and displacement.
 
 \section{Conclusions}\label{conclusions}
 
@@ -1511,9 +1541,8 @@ counted only events with at least one reported fatality, so exposure to
 non-fatal violence, including arrests, looting and air strikes without
 confirmed deaths, is excluded, and our figures are a lower bound on
 exposure to violence overall. ACLED's coverage also depends on what
-local and international sources can report; internet shutdowns and
-restricted access in Myanmar after the coup mean that some events,
-particularly in remote areas, are likely missing or recorded late.
+local and international sources can report, so some events, particularly
+in remote areas, may be missing or recorded late.
 
 \textbf{Exposure is binary.} A cell counts as exposed if it lies within
 the radius of at least one fatal event in a year. A household near a
